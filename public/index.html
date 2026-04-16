@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZPagent</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="brand-row">
+          <div class="brand-mark">ZP</div>
+          <div>
+            <p class="eyebrow">Agent Workspace</p>
+            <h1>ZPagent</h1>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="status-pill" id="statusPill">连接中...</div>
+          <button class="secondary-button" id="openSettingsButton">设置</button>
+        </div>
+      </header>
+
+      <main class="app-main">
+        <aside class="conversation-sidebar">
+          <div class="conversation-sidebar-header">
+            <div>
+              <p class="eyebrow">Chats</p>
+              <h2>对话列表</h2>
+            </div>
+            <button class="primary-button" id="newChatButton">新建对话</button>
+          </div>
+
+          <section class="conversation-list" id="conversationList"></section>
+        </aside>
+
+        <section class="chat-layout">
+          <div class="chat-header">
+            <div>
+              <p class="eyebrow">Conversation</p>
+              <h2 id="chatTitle">新对话</h2>
+            </div>
+            <p class="chat-subtitle" id="chatSubtitle">这里会显示当前对话。</p>
+          </div>
+
+          <div class="chat-card">
+            <div class="chat-empty" id="chatEmptyState">
+              <div class="chat-empty-mark">ZP</div>
+              <h3>开始一段新对话</h3>
+              <p>输入你的任务、问题或上下文，ZPagent 会继续完成后续交流。</p>
+            </div>
+
+            <section class="chat-thread" id="chatThread"></section>
+          </div>
+
+          <form class="composer" id="chatForm">
+            <textarea id="userInput" rows="1" placeholder="输入你的任务..."></textarea>
+            <div class="composer-footer">
+              <p class="composer-hint">Shift + Enter 换行</p>
+              <div class="composer-actions">
+                <button type="button" class="secondary-button hidden" id="stopButton">停止</button>
+                <button type="submit" class="primary-button" id="sendButton">发送</button>
+              </div>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-backdrop hidden" id="settingsModal">
+      <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Settings</p>
+            <h2 id="settingsTitle">设置</h2>
+          </div>
+          <button class="secondary-button" id="closeSettingsButton">关闭</button>
+        </div>
+
+        <form id="configForm" class="config-form">
+          <div class="settings-layout">
+            <aside class="settings-nav">
+              <button type="button" class="settings-nav-item active" data-settings-view="api">API 配置</button>
+              <button type="button" class="settings-nav-item" data-settings-view="theme">主题</button>
+            </aside>
+
+            <div class="settings-content">
+              <section class="settings-view active" id="settingsApiView">
+                <div class="settings-view-header">
+                  <h3>API 配置</h3>
+                  <button type="button" class="icon-button" id="openAddModelButton" aria-label="新增模型">+</button>
+                </div>
+                <section class="models-list" id="modelsList"></section>
+              </section>
+
+              <section class="settings-view" id="settingsThemeView">
+                <div class="settings-view-header">
+                  <h3>主题</h3>
+                </div>
+
+                <div class="field-block">
+                  <label for="themeMode">界面主题</label>
+                  <select id="themeMode">
+                    <option value="business_light">商务浅色</option>
+                    <option value="business_dark">商务深色</option>
+                  </select>
+                </div>
+
+                <div class="field-block">
+                  <label for="agentName">Agent 名称</label>
+                  <input id="agentName" type="text" placeholder="ZPagent" />
+                </div>
+
+                <div class="field-block">
+                  <label for="systemPrompt">系统提示词</label>
+                  <textarea id="systemPrompt" rows="8">你是一个专业、直接、能调用工具完成任务的中文智能体。优先给出可执行结果，不空谈。</textarea>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <span class="form-status" id="configStatus">未保存配置</span>
+            <button type="submit" class="primary-button">保存设置</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="addModelModal">
+      <div class="add-model-modal" role="dialog" aria-modal="true" aria-labelledby="addModelTitle">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Model</p>
+            <h2 id="addModelTitle">新增模型</h2>
+          </div>
+          <button class="secondary-button" id="closeAddModelButton">关闭</button>
+        </div>
+
+        <form id="addModelForm" class="config-form">
+          <div class="field-block">
+            <label for="addModelLabel">名称</label>
+            <input id="addModelLabel" type="text" placeholder="例如：DeepSeek 主模型" />
+          </div>
+
+          <div class="field-block">
+            <label for="addModelBaseUrl">接口地址</label>
+            <input id="addModelBaseUrl" type="text" placeholder="https://api.deepseek.com" />
+          </div>
+
+          <div class="field-block">
+            <label for="addModelSelect">模型</label>
+            <select id="addModelSelect">
+              <option value="deepseek-chat">deepseek-chat</option>
+              <option value="deepseek-reasoner">deepseek-reasoner</option>
+              <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+              <option value="qwen-plus">qwen-plus</option>
+              <option value="glm-4-plus">glm-4-plus</option>
+              <option value="custom">自定义模型名</option>
+            </select>
+          </div>
+
+          <div class="field-block hidden" id="customModelField">
+            <label for="addModelCustomName">自定义模型名</label>
+            <input id="addModelCustomName" type="text" placeholder="例如：my-custom-model" />
+          </div>
+
+          <div class="field-block">
+            <label for="addModelApiKey">API Key</label>
+            <input id="addModelApiKey" type="password" placeholder="在这里粘贴 API Key" />
+          </div>
+
+          <div class="modal-footer">
+            <span class="form-status" id="addModelStatus"></span>
+            <button type="submit" class="primary-button">添加模型</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <template id="messageTemplate">
+      <article class="message">
+        <div class="avatar"></div>
+        <div class="message-content">
+          <div class="message-meta">
+            <span class="role-label"></span>
+            <span class="tool-badge hidden"></span>
+          </div>
+          <div class="bubble"></div>
+        </div>
+      </article>
+    </template>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
